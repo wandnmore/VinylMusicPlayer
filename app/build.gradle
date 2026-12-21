@@ -43,8 +43,12 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         applicationId 'com.poupa.vinylmusicplayer'
-        versionCode 202
-        versionName '1.11.0'
+        versionCode rootProject.findProperty('releaseVersionCode') != null
+                ? rootProject.findProperty('releaseVersionCode').toString().toInteger()
+                : 202
+        versionName rootProject.findProperty('releaseVersionName') != null
+                ? rootProject.findProperty('releaseVersionName').toString()
+                : '1.11.0'
 
         multiDexEnabled true
     }
@@ -60,6 +64,15 @@ android {
         }
     }
     signingConfigs {
+        githubFdroidRelease {
+            final String keyStorePath = System.getenv('FDROID_RELEASE_KEYSTORE_PATH')
+            if (keyStorePath != null && !keyStorePath.isEmpty()) {
+                storeFile file(keyStorePath)
+                storePassword System.getenv('FDROID_RELEASE_STORE_PASSWORD')
+                keyAlias 'vinyl-github-release'
+                keyPassword System.getenv('FDROID_RELEASE_STORE_PASSWORD')
+            }
+        }
         ci {
             final File keystorePropertiesFile = rootProject.file('keystore.properties')
             if (keystorePropertiesFile.exists()) {
@@ -80,6 +93,9 @@ android {
         }
         fdroid {
             dimension 'default'
+            if (signingConfigs.githubFdroidRelease.storeFile != null) {
+                signingConfig signingConfigs.githubFdroidRelease
+            }
         }
         ci {
             dimension 'default'
