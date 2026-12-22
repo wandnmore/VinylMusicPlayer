@@ -9,9 +9,29 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_sleep_timer"
+        android:orderInCategory="1"
+        android:title="@string/action_sleep_timer"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_playback_range"
+        android:title="@string/range_title"
+        android:orderInCategory="1"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_album_art"
+        android:title="@string/change_album_art"
+        android:orderInCategory="1"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_album_accent"
+        android:title="@string/album_accent"
+        android:orderInCategory="1"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_tag_editor"
         android:orderInCategory="1"
-        android:title="@string/edit_song_metadata"
+        android:title="@string/edit_metadata_lyrics"
         app:showAsAction="never" />
 
     <item
@@ -33,11 +53,6 @@
         android:title="@string/action_save_playing_queue"
         app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_sleep_timer"
-        android:orderInCategory="1"
-        android:title="@string/action_sleep_timer"
-        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_equalizer"

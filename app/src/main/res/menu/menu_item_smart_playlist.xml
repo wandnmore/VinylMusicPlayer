@@ -46,4 +46,9 @@
         android:id="@+id/action_import_from_playlist"
         android:title="@string/action_import_from_playlist"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_sleep_timer"
+        android:title="@string/action_sleep_timer"
+        android:orderInCategory="1"
+        app:showAsAction="never" />
 </menu>

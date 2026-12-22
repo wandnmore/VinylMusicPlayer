@@ -27,6 +27,13 @@ import java.util.ArrayList;
  */
 public class PlaylistSongAdapter extends AbsOffsetSongAdapter {
 
+    private boolean shuffleOnPlay;
+
+    private void updateShuffle(android.widget.ImageButton button) {
+        button.setSelected(shuffleOnPlay);
+        button.setImageTintList(android.content.res.ColorStateList.valueOf(shuffleOnPlay ? 0xff1ed760 : 0xffdadada));
+    }
+
     public PlaylistSongAdapter(@NonNull final AbsThemeActivity activity, @NonNull ArrayList<Song> dataSet, boolean usePalette,
                                @Nullable PaletteColorHolder palette) {
         super(activity, dataSet, usePalette, palette, false);
@@ -50,11 +57,11 @@ public class PlaylistSongAdapter extends AbsOffsetSongAdapter {
     public SongAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType != OFFSET_ITEM) return super.onCreateViewHolder(parent, viewType);
         DetailPlaybackRowBinding row = DetailPlaybackRowBinding.inflate(LayoutInflater.from(activity), parent, false);
-        row.play.setOnClickListener(v -> {
-            if (!dataSet.isEmpty()) MusicPlayerRemote.openQueue(dataSet, 0, true);
-        });
+        updateShuffle(row.shuffle);
+        row.play.setOnClickListener(v -> MusicPlayerRemote.playPlaylist(dataSet, shuffleOnPlay));
         row.shuffle.setOnClickListener(v -> {
-            if (!dataSet.isEmpty()) MusicPlayerRemote.openAndShuffleQueue(dataSet, true);
+            shuffleOnPlay = !shuffleOnPlay;
+            updateShuffle(row.shuffle);
         });
         return new AbsOffsetSongAdapter.ViewHolder(row);
     }

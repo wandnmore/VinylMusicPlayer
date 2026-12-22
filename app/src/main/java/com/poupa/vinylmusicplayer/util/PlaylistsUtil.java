@@ -62,7 +62,6 @@ public class PlaylistsUtil {
             final String name = playlists.get(i).name;
             StaticPlaylist.removePlaylist(name);
             PlaylistCover.remove(context, playlists.get(i).id);
-            deletePlaylistFromMediaStore(context, name);
         }
         notifyChange(context);
     }
@@ -70,8 +69,8 @@ public class PlaylistsUtil {
     private static void deletePlaylistFromMediaStore(@NonNull final Context context, @NonNull final String name) {
         @NonNull final ContentResolver resolver = context.getContentResolver();
         resolver.delete(MediaStore.Audio.Playlists.EXTERNAL_CONTENT_URI,
-                MediaStore.Audio.PlaylistsColumns.NAME + "='" + name + "'",
-                null);
+                MediaStore.Audio.PlaylistsColumns.NAME + " = ?",
+                new String[]{name});
     }
 
     public static void addToPlaylist(@NonNull final Context context, final Song song, final long playlistId, final boolean showToastOnFinish) {

@@ -1,0 +1,22 @@
+<resources>
+    <item type="id" name="sheet_installed" />
+    <string name="more_options_sheet">More options</string>
+    <string name="timer_minutes_label">%1$d minutes</string>
+    <string name="sleep_after_track">End of song</string>
+    <string name="custom_sleep_duration">Custom timer</string>
+    <string name="range_title">Start and end times</string>
+    <string name="range_help">Song length   %1$s\nEnter seconds. Leave either field blank to use the original start or end.</string>
+    <string name="range_start">Start (seconds)</string>
+    <string name="range_end">End (seconds)</string>
+    <string name="full_length">Full length</string>
+    <string name="range_save">Save times</string>
+    <string name="range_reset">Play full song</string>
+    <string name="invalid_range">Choose an end after the start and within the song.</string>
+    <string name="change_album_art">Change album art</string>
+    <string name="art_pick">Choose a photo for this album</string>
+    <string name="art_reset">Restore original artwork</string>
+    <string name="art_failed">Could not save artwork</string>
+    <string name="art_updated">Album artwork updated in Vinyl</string>
+    <string name="timer_duration">Minutes</string>
+    <string name="timer_invalid">Enter 1 to 1440 minutes.</string>
+</resources>

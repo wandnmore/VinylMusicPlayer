@@ -1,6 +1,9 @@
 package com.poupa.vinylmusicplayer.ui.activities;
 
 import android.os.Bundle;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import com.poupa.vinylmusicplayer.helper.menu.ActionSheet;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
@@ -52,6 +55,48 @@ public class StatisticsActivity extends AbsSlidingMusicPanelActivity {
                 ListeningStats.history(this, adapter.getItem(index), since);
             }
         });
+    }
+
+    @Override public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        menu.add(R.string.stats_settings).setIcon(R.drawable.ic_settings_white_24dp)
+                .setOnMenuItemClickListener(item -> {
+                    showFilters();
+                    return true;
+                }).setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS);
+        return true;
+    }
+
+    private void showFilters() {
+        var prefs = ListeningStats.filters(this);
+        ActionSheet sheet = new ActionSheet(this, getString(R.string.stats_settings), null);
+        int pad = sheet.dp(20);
+        var label = sheet.text(getString(R.string.stats_minimum), 15, 0xffcccccc);
+        label.setPadding(pad, pad, pad, 0);
+        sheet.body.addView(label);
+        EditText seconds = new EditText(this);
+        seconds.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        seconds.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(6)});
+        seconds.setText(String.valueOf(prefs.getInt("seconds", 0)));
+        seconds.setTextColor(0xffffffff);
+        seconds.setSelectAllOnFocus(true);
+        seconds.setContentDescription(label.getText());
+        var margins = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        margins.setMargins(pad, 0, pad, 0);
+        sheet.body.addView(seconds, margins);
+        CheckBox include = new CheckBox(this);
+        include.setText(R.string.stats_missing);
+        include.setTextColor(0xffffffff);
+        include.setChecked(prefs.getBoolean("include_missing", true));
+        sheet.body.addView(include, margins);
+        var hint = sheet.text(getString(R.string.stats_filter_hint), 14, 0xffb3b3b3);
+        hint.setPadding(pad, pad, pad, 0);
+        sheet.body.addView(hint);
+        sheet.row(getString(R.string.stats_apply), 0, () -> {
+            int value = seconds.length() == 0 ? 0 : Integer.parseInt(seconds.getText().toString());
+            prefs.edit().putInt("seconds", value).putBoolean("include_missing", include.isChecked()).apply();
+            reload();
+        }).setTextColor(0xff1ed760);
+        sheet.show();
     }
 
     private void setup(TabLayout tabs, int selected, int... labels) {

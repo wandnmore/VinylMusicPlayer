@@ -29,7 +29,19 @@ public class SongMenuHelper {
     public static final int MENU_RES = R.menu.menu_item_song;
 
     public static boolean handleMenuClick(@NonNull FragmentActivity activity, @NonNull Song song, int menuItemId) {
-        if (menuItemId == R.id.action_set_as_ringtone) {
+        if (menuItemId == R.id.action_playback_range) {
+            PlaybackOptions.range(activity, song);
+            return true;
+        } else if (menuItemId == R.id.action_sleep_timer) {
+            PlaybackOptions.sleep(activity);
+            return true;
+        } else if (menuItemId == R.id.action_album_accent) {
+            com.poupa.vinylmusicplayer.helper.menu.AlbumAccent.show(activity, song);
+            return true;
+        } else if (menuItemId == R.id.action_album_art) {
+            PlaybackOptions.artwork(activity, song);
+            return true;
+        } else if (menuItemId == R.id.action_set_as_ringtone) {
             if (RingtoneManager.requiresDialog(activity)) {
                 RingtoneManager.showDialog(activity);
             } else {
@@ -91,7 +103,8 @@ public class SongMenuHelper {
 
             MenuHelper.decorateDestructiveItems(popupMenu.getMenu(), v.getContext());
 
-            popupMenu.show();
+            Song song = getSong();
+            ActionSheet.menu(activity, popupMenu.getMenu(), song.getTitle(), song, false);
         }
 
         @Override

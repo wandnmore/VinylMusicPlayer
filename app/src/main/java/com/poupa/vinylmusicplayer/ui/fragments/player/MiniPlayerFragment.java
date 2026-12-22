@@ -1,6 +1,7 @@
 package com.poupa.vinylmusicplayer.ui.fragments.player;
 
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.helper.menu.AlbumAccent;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
 import com.poupa.vinylmusicplayer.glide.VinylColoredTarget;
 import com.poupa.vinylmusicplayer.glide.VinylGlideExtension;
@@ -68,6 +69,7 @@ public class MiniPlayerFragment extends AbsMusicServiceFragment implements Music
 
         view.setOnTouchListener(new FlingPlayBackController(getActivity()));
         setUpMiniPlayer();
+        AlbumAccent.changes().observe(getViewLifecycleOwner(), id -> updateSongTitle());
     }
 
     private void setUpMiniPlayer() {
@@ -123,7 +125,7 @@ public class MiniPlayerFragment extends AbsMusicServiceFragment implements Music
                         if (MiniPlayerFragment.this.getView() == null) return;
                         var card = new android.graphics.drawable.GradientDrawable();
                         card.setCornerRadius(9 * getResources().getDisplayMetrics().density);
-                        card.setColor(NowPlayingFragment.muted(color));
+                        card.setColor(NowPlayingFragment.muted(AlbumAccent.resolve(song.albumId, color)));
                         binding.miniCard.setBackground(card);
                     }
                 });

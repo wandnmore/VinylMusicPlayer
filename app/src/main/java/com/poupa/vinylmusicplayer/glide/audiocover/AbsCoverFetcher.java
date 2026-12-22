@@ -58,6 +58,13 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
 
     @Nullable
     InputStream loadCoverFromAudioTags(@NonNull final Song song) {
+        File cover = com.poupa.vinylmusicplayer.util.AlbumArtwork.file(song.albumId);
+        if (cover.isFile()) {
+            try {
+                stream = new FileInputStream(cover);
+                return stream;
+            } catch (FileNotFoundException ignored) { /* Artwork was reset during loading. */ }
+        }
         try (final AutoCloseAudioFile audio = SAFUtil.loadReadOnlyAudioFile(App.getStaticContext(), song)) {
             if (audio == null) {return null;}
 
@@ -164,6 +171,15 @@ public abstract class AbsCoverFetcher implements DataFetcher<InputStream> {
         final ByteArrayOutputStream ostream = new ByteArrayOutputStream();
         bitmap.compress(Bitmap.CompressFormat.JPEG, 100, ostream);
         return new ByteArrayInputStream(ostream.toByteArray());
+    }
+
+    public static boolean hasFolderArtwork(File folder) {
+        if (folder == null) return false;
+        for (String name : FOLDER_IMAGE_FALLBACKS) {
+            File image = new File(folder, name);
+            if (image.isFile() && image.canRead() && image.length() > 0) return true;
+        }
+        return false;
     }
 
     private static final String[] FOLDER_IMAGE_FALLBACKS = {

@@ -19,6 +19,7 @@ import com.poupa.vinylmusicplayer.R;
 import com.poupa.vinylmusicplayer.databinding.FragmentNowPlayingBinding;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
 import com.poupa.vinylmusicplayer.model.Song;
+import com.poupa.vinylmusicplayer.helper.menu.AlbumAccent;
 import com.poupa.vinylmusicplayer.model.lyrics.AbsSynchronizedLyrics;
 import com.poupa.vinylmusicplayer.model.lyrics.Lyrics;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsSlidingMusicPanelActivity;
@@ -28,6 +29,7 @@ public class NowPlayingFragment extends AbsPlayerFragment {
     private FragmentNowPlayingBinding binding;
     private View cover;
     private MenuItem toggle;
+    private int automatic = 0xff333333;
     private int background = 0xff121212;
     private boolean expanded;
     private boolean reading;
@@ -58,6 +60,7 @@ public class NowPlayingFragment extends AbsPlayerFragment {
         super.onViewCreated(view, state);
         toolbar = binding.playerToolbar;
         toolbar.inflateMenu(R.menu.menu_player);
+        com.poupa.vinylmusicplayer.helper.menu.ActionSheet.attach(toolbar, NowPlayingFragment::currentTrack);
         toolbar.setNavigationIcon(R.drawable.ic_expand_more_white_24dp);
         toolbar.setNavigationOnClickListener(v -> host().collapsePanel());
         toolbar.setOnMenuItemClickListener(this);
@@ -99,7 +102,8 @@ public class NowPlayingFragment extends AbsPlayerFragment {
         upcoming.setVisibility(View.GONE);
         queue = new UpcomingAdapter(upcoming);
         binding.controlArea.findViewById(R.id.open_queue).setOnClickListener(v -> showQueue(!showingQueue));
-        onColorChanged(0xff333333);
+        AlbumAccent.changes().observe(getViewLifecycleOwner(), id -> applyGradient());
+        applyGradient();
         showLyrics(state != null && state.getBoolean("reading"));
         if (state != null && state.getBoolean("queue")) showQueue(true);
     }
@@ -116,9 +120,26 @@ public class NowPlayingFragment extends AbsPlayerFragment {
 
     @Override public void onColorChanged(int color) {
         if (binding == null) return;
-        background = muted(color);
+        automatic = color;
+        applyGradient();
+    }
+
+    private void applyGradient() {
+        if (binding == null) return;
+        int accent = AlbumAccent.resolve(currentTrack().albumId, automatic);
+        float[] hsv = new float[3];
+        Color.colorToHSV(accent, hsv);
+        hsv[1] = Math.min(1f, hsv[1] * 1.18f);
+        hsv[2] = Math.min(0.86f, hsv[2] * 1.12f);
+        background = Color.HSVToColor(hsv);
+        while (androidx.core.graphics.ColorUtils.calculateContrast(Color.WHITE, background) < 4.5) {
+            hsv[2] *= 0.94f;
+            background = Color.HSVToColor(hsv);
+        }
+        int middle = androidx.core.graphics.ColorUtils.blendARGB(background, 0xff121212, 0.48f);
+        int lower = androidx.core.graphics.ColorUtils.blendARGB(background, 0xff121212, 0.86f);
         binding.getRoot().setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{background, 0xff121212, 0xff121212}));
+                new int[]{background, middle, lower, 0xff121212}));
         super.onColorChanged(background);
     }
 
@@ -145,6 +166,7 @@ public class NowPlayingFragment extends AbsPlayerFragment {
         if (showingQueue) queue.reload();
         Song song = currentTrack();
         displayedSong = song;
+        applyGradient();
         binding.trackName.setText(song.getTitle());
         binding.trackArtist.setText(TextUtils.join(", ", song.getArtistNames()));
         binding.trackArtist.setOnClickListener(v ->

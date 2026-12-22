@@ -16,7 +16,9 @@ import java.util.Collection;
  */
 public class SongsMenuHelper {
     public static void handleMenuClick(@NonNull final FragmentActivity activity, @NonNull final Collection<? extends Song> songs, final int menuItemId) {
-        if (menuItemId == R.id.action_play_next) {
+        if (menuItemId == R.id.action_tag_editor) {
+            com.poupa.vinylmusicplayer.ui.activities.tageditor.SongTagEditorActivity.edit(activity, songs);
+        } else if (menuItemId == R.id.action_play_next) {
             MusicPlayerRemote.playNext(songs);
         } else if (menuItemId == R.id.action_add_to_current_playing) {
             MusicPlayerRemote.enqueue(songs);

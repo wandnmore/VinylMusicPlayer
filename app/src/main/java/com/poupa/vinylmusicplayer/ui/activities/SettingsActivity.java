@@ -193,6 +193,11 @@ public class SettingsActivity extends com.poupa.vinylmusicplayer.ui.activities.b
         public void onCreatePreferences(Bundle bundle, String s) {
             addPreferencesFromResource(R.xml.pref_library);
             addPreferencesFromResource(R.xml.pref_colors);
+            findPreference("current_album_accent").setOnPreferenceClickListener(pref -> {
+                com.poupa.vinylmusicplayer.helper.menu.AlbumAccent.show(requireActivity(),
+                        com.poupa.vinylmusicplayer.helper.MusicPlayerRemote.getCurrentSong());
+                return true;
+            });
             addPreferencesFromResource(R.xml.pref_notification);
             addPreferencesFromResource(R.xml.pref_now_playing_screen);
             addPreferencesFromResource(R.xml.pref_images);

@@ -182,6 +182,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             return;
         }
         int position = playback.position();
+        if (playback.finishAtCutoff(position)) return;
         stats.checkpoint(position);
         int fadeMs = pendingQuit ? 0 : PreferenceUtil.getInstance().crossfadeMs();
         boolean wasFading = playback.fading();
@@ -194,10 +195,23 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
             stats.endTail(true);
             prepareNextImpl();
         }
-        int delay = playback.fading() ? 30 : fadeMs > 0
-                ? Math.max(50, Math.min(1000, playback.duration() - playback.position() - fadeMs))
-                : 1000;
+        int delay = playback.fading() ? 30
+                : Math.max(25, Math.min(1000, playback.playbackEnd() - playback.position() - fadeMs));
         playbackHandler.postDelayed(monitor, delay);
+    }
+
+    public synchronized void refreshPlaybackRange(long id) {
+        if (playback == null || !playback.isInitialized()) return;
+        if (getCurrentSong().id == id) playback.updateRange(getTrackUri(getCurrentSong()));
+        prepareNext();
+        if (isPlaying()) monitorSoon();
+    }
+
+    public synchronized void finishAfterSong(boolean enabled) {
+        pendingQuit = enabled;
+        if (playback == null || !playback.isInitialized()) return;
+        if (enabled) playback.setNextDataSource(null);
+        else prepareNext();
     }
 
     private void monitorSoon() {
@@ -904,13 +918,15 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         }
 
         synchronized (this) {
+            int previousShuffle = playingQueue.getShuffleMode();
             if (playingQueue.openQueue(queue, position, shuffleMode)) {
                 if (startPlaying) {
                     playSongAt(playingQueue.getCurrentPosition(), false);
                 } else {
                     setPosition(position);
                 }
-                notifyChange(QUEUE_CHANGED);
+                if (previousShuffle != playingQueue.getShuffleMode()) propagateShuffleChange();
+                else notifyChange(QUEUE_CHANGED);
             }
         }
     }
@@ -1362,7 +1378,7 @@ public class MusicService extends MediaBrowserServiceCompat implements SharedPre
         acquireWakeLock(30000);
         synchronized (this) {
             if (playbackHandlerThread.isAlive()) {
-                stats.finish("completed", getSongDurationMillis());
+                stats.finish("completed", playback.playbackEnd());
                 playbackHandler.sendEmptyMessage(TRACK_ENDED);
             }
         }

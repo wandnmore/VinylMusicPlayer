@@ -57,9 +57,13 @@ public final class PlaylistCover {
 
     // Only the cropped image is retained. The source URI can be temporary.
     public static void save(Context context, long id, Uri uri, SaveListener listener) {
+        saveImage(context, file(context, id), uri, listener);
+    }
+
+    public static void saveImage(Context context, File destination, Uri uri, SaveListener listener) {
         Context app = context.getApplicationContext();
         WRITES.execute(() -> {
-            AtomicFile output = new AtomicFile(file(app, id));
+            AtomicFile output = new AtomicFile(destination);
             FileOutputStream stream = null;
             try {
                 Bitmap cover = Bitmap.createBitmap(960, 960, Bitmap.Config.ARGB_8888);

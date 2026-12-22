@@ -379,6 +379,11 @@ public class MusicUtil {
             OopsHandler.collectStackTrace(e);
         }
 
+        return withExternalLyrics(song, lyrics, null);
+    }
+
+    @Nullable
+    public static String withExternalLyrics(Song song, String lyrics, @Nullable File[] candidates) {
         if (lyrics == null || lyrics.trim().isEmpty() || !AbsSynchronizedLyrics.isSynchronized(lyrics)) {
             try {
                 File file = new File(song.data);
@@ -393,15 +398,17 @@ public class MusicUtil {
                     patterns.add(Pattern.compile(String.format(format, filename), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
                     patterns.add(Pattern.compile(String.format(format, songTitle), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
 
-                    File[] files = dir.listFiles(f -> {
+                    java.io.FileFilter matches = f -> {
                         for (Pattern pattern : patterns) {
                             if (pattern.matcher(f.getName()).matches()) return true;
                         }
                         return false;
-                    });
+                    };
+                    File[] files = candidates != null ? candidates : dir.listFiles(matches);
 
                     if (files != null && files.length > 0) {
                         for (File f : files) {
+                            if (candidates != null && !matches.accept(f)) continue;
                             String newLyrics = FileUtil.read(f);
                             if (!newLyrics.trim().isEmpty()) {
                                 if (AbsSynchronizedLyrics.isSynchronized(newLyrics)) {

@@ -65,7 +65,7 @@ public final class VinylGlideExtension {
     }
 
     public static Key createSignature(Song song) {
-        return new MediaStoreSignature("", song.dateModified, 0);
+        return new MediaStoreSignature("", song.dateModified, com.poupa.vinylmusicplayer.util.AlbumArtwork.revision());
     }
 
     public static Object getArtistModel(Artist artist) {

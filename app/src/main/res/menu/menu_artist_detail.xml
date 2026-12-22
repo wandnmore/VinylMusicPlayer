@@ -45,4 +45,9 @@
         android:title="@string/colored_footers"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_sleep_timer"
+        android:title="@string/action_sleep_timer"
+        android:orderInCategory="1"
+        app:showAsAction="never" />
 </menu>

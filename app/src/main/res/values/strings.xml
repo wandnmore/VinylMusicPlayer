@@ -94,9 +94,9 @@
     <string name="deleted_x_songs">Deleted %1$d songs.</string>
     <string name="playlist_exists">Playlist %1$s already exists.</string>
     <string name="could_not_create_playlist">Couldn\u2019t create playlist.</string>
-    <string name="delete_playlist_x"><![CDATA[Delete the playlist <b>%1$s</b>?]]></string>
+    <string name="delete_playlist_x"><![CDATA[Delete <b>%1$s</b> from Vinyl? Songs and external playlist files will be kept.]]></string>
     <string name="clear_playlist_x"><![CDATA[Clear the playlist <b>%1$s</b>? This can\u2019t be undone!]]></string>
-    <string name="delete_x_playlists"><![CDATA[Delete <b>%1$d</b> playlists?]]></string>
+    <string name="delete_x_playlists"><![CDATA[Delete <b>%1$d</b> playlists from Vinyl? Songs and external playlist files will be kept.]]></string>
     <string name="delete_song_x"><![CDATA[Delete the song <b>%1$s</b>?]]></string>
     <string name="delete_x_songs"><![CDATA[Delete <b>%1$d</b> songs?]]></string>
     <string name="remove_song_x_from_playlist"><![CDATA[Remove the song <b>%1$s</b> from the playlist?]]></string>
@@ -429,7 +429,7 @@
 
     <string name="write_permission">Always ask for write permission</string>
     <string name="pref_summary_write_permission">To revoke already granted permission, go to android settings for this app, then &quot;Storage &amp; cache&quot; and revoke external storage</string>
-    <string name="action_import_playlist">Import playlist (CSV or M3U8)…</string>
+    <string name="action_import_playlist">Import playlist (CSV or M3U8)</string>
     <string name="import_failed">Could not read the playlist. Choose a UTF-8 CSV or M3U8 file.</string>
     <string name="import_no_matches">No matching songs found. Check that the songs are in your library.</string>
     <string name="import_summary">%1$s · Imported %2$d tracks · Skipped %3$d unmatched or ambiguous entries</string>

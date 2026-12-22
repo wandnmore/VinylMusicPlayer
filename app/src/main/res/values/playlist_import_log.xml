@@ -1,0 +1,18 @@
+<resources>
+    <string name="import_log_title">Playlist import log</string>
+    <string name="import_log_hint">See Playlist import log in the side menu.</string>
+    <string name="import_log_write_error">Could not save the skipped songs.</string>
+    <string name="import_log_empty">No skipped songs have been logged.</string>
+    <string name="import_log_group">%1$s · %2$s\nSkipped tracks (%3$d)</string>
+    <string name="import_log_read_error">Could not read this import.</string>
+    <string name="import_choose">Choose the destination playlist</string>
+    <string name="import_create">Create %1$s</string>
+    <string name="import_search">Search your music library</string>
+    <string name="import_searching">Searching…</string>
+    <string name="import_search_empty">No matches. Try a shorter title or artist name.</string>
+    <string name="import_tap">Tap a song to add it to the playlist.</string>
+    <string name="import_add_to">Add to %1$s</string>
+    <string name="import_added">Added to %1$s</string>
+    <string name="import_already">Already in %1$s</string>
+    <string name="import_add_failed">Could not add to %1$s. Reopen the log and try again.</string>
+</resources>

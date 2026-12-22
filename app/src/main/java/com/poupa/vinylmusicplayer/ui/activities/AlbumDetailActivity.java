@@ -21,7 +21,7 @@ import com.poupa.vinylmusicplayer.databinding.ActivityAlbumDetailBinding;
 import com.poupa.vinylmusicplayer.databinding.SlidingMusicPanelLayoutBinding;
 import com.poupa.vinylmusicplayer.dialogs.AddToPlaylistDialog;
 import com.poupa.vinylmusicplayer.dialogs.MarkdownViewDialog;
-import com.poupa.vinylmusicplayer.dialogs.SleepTimerDialog;
+import com.poupa.vinylmusicplayer.helper.menu.PlaybackOptions;
 import com.poupa.vinylmusicplayer.dialogs.helper.DeleteSongsHelper;
 import com.poupa.vinylmusicplayer.discog.tagging.MultiValuesTagUtil;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
@@ -105,6 +105,11 @@ public class AlbumDetailActivity
             }
         });
         setColors(DialogUtils.resolveColor(this, R.attr.defaultFooterColor));
+    }
+
+    @Override public void onMediaStoreChanged() {
+        super.onMediaStoreChanged();
+        if (header != null) loadAlbumCover();
     }
 
     private void loadAlbumCover() {
@@ -226,8 +231,14 @@ public class AlbumDetailActivity
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
         final int id = item.getItemId();
         final List<? extends Song> songs = adapter.getDataSet();
-        if (id == R.id.action_sleep_timer) {
-            new SleepTimerDialog().show(getSupportFragmentManager(), "SET_SLEEP_TIMER");
+        if (id == R.id.action_album_accent) {
+            com.poupa.vinylmusicplayer.helper.menu.AlbumAccent.show(this, getAlbum().safeGetFirstSong());
+            return true;
+        } else if (id == R.id.action_album_art) {
+            PlaybackOptions.artwork(this, getAlbum().safeGetFirstSong());
+            return true;
+        } else if (id == R.id.action_sleep_timer) {
+            PlaybackOptions.sleep(this);
             return true;
         } else if (id == R.id.action_equalizer) {
             NavigationUtil.openEqualizer(this);

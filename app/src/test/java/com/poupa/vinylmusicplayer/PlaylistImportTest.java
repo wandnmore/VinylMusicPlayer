@@ -21,14 +21,22 @@ public class PlaylistImportTest {
         PlaylistImport p = parse("\uFEFF#EXTM3U\nC:\\Music\\A.flac\nb.mp3\n/two/b.mp3\n"
                 + "#EXTINF:30,Me - Hello, World\nmissing.mp3", false);
         assertEquals(Arrays.asList(0, 2, 0), p.matches);
-        assertEquals(1, p.skipped);
+        assertEquals(1, p.missing.size());
     }
 
     @Test public void csvColumns() throws IOException {
         PlaylistImport p = parse("\uFEFFArtist Name(s),Track Name,Album Name\n"
                 + "You,Other,Live\nMe,\"Hello, World\",Album\nYou,Other,\n", true);
         assertEquals(Arrays.asList(1, 0), p.matches);
-        assertEquals(1, p.skipped);
+        assertEquals(1, p.missing.size());
+    }
+
+    @Test public void onlySkippedTracksAreListed() throws IOException {
+        assertEquals(Arrays.asList("b.mp3", "Singer - Song\nmissing.mp3", "b.mp3"),
+                parse("a.mp3\nb.mp3\n#EXTINF:30,Singer - Song\nmissing.mp3\nb.mp3", false).missing);
+        assertEquals(Arrays.asList("You — Other", "Singer — Song (Record)"),
+                parse("Title,Artist,Album\nOther,You,\nSong,Singer,Record", true).missing);
+        assertEquals(Collections.emptyList(), parse("a.mp3", false).missing);
     }
 
     @Test(expected = IOException.class) public void malformedCsv() throws IOException {

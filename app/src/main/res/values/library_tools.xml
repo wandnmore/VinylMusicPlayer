@@ -1,0 +1,17 @@
+<resources>
+    <string name="stats_settings">Listening settings</string>
+    <string name="stats_minimum">Minimum seconds per listen</string>
+    <string name="stats_missing">Include songs no longer in my library</string>
+    <string name="stats_filter_hint">Shorter plays still contribute to total time and skips. Use 0 to count every play.</string>
+    <string name="stats_apply">Apply settings</string>
+    <string name="duplicate_songs">Duplicate songs</string>
+    <string name="duplicate_hint">Possible matches by title and artist. Check the file path before deleting a copy.</string>
+    <string name="duplicate_empty">No matching songs found.</string>
+    <string name="clear_import_log">Clear import log</string>
+    <string name="clear_log_note">This removes the history and its assignments from the log. Your playlists stay unchanged.</string>
+    <string name="log_assign">Tap to assign</string>
+    <string name="log_replace">Tap to change</string>
+    <string name="log_previous">Select the previously assigned song</string>
+    <string name="log_legacy">Older import without track positions. Choose the previous song to replace it in place.</string>
+    <string name="log_legacy_new">Older import without track positions. This song will be added to the end.</string>
+</resources>

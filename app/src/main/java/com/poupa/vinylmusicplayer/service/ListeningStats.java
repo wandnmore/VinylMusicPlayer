@@ -168,11 +168,19 @@ public final class ListeningStats {
         return TextUtils.isEmpty(value) || "<unknown>".equals(value) ? fallback : value;
     }
 
+    public static android.content.SharedPreferences filters(Context context) {
+        return context.getSharedPreferences("statistics_filters", Context.MODE_PRIVATE);
+    }
+
     public static void load(Activity activity, long since, int category, Callback callback) {
         Store source = database(activity);
         String unknownArtist = activity.getString(R.string.stats_no_artist);
         String unknownAlbum = activity.getString(R.string.stats_no_album);
         IO.execute(() -> {
+            long minimum = filters(activity).getInt("seconds", 0) * 1000L;
+            boolean includeMissing = filters(activity).getBoolean("include_missing", true);
+            Map<Long, Song> available = includeMissing ? null :
+                    com.poupa.vinylmusicplayer.discog.Discography.getInstance().getAllSongsById();
             Report report = new Report();
             Map<String, Entry> entries = new HashMap<>();
             String sql = "SELECT track,title,artist,album,listened,outcome,credits,album_credit " +
@@ -180,12 +188,14 @@ public final class ListeningStats {
             try (Cursor c = source.getReadableDatabase().rawQuery(sql, new String[]{Long.toString(since)})) {
                 while (c.moveToNext()) {
                     long id = c.getLong(0);
+                    if (available != null && !available.containsKey(id)) continue;
                     String artist = label(c.getString(2), unknownArtist);
                     long heard = c.getLong(4);
                     int skipped = "skipped".equals(c.getString(5)) ? 1 : 0;
                     report.listened += heard;
-                    report.plays++;
                     report.skips += skipped;
+                    if (heard < minimum) continue;
+                    report.plays++;
                     if (category == 1) {
                         String credits = c.getString(6);
                         String[] artists = TextUtils.isEmpty(credits) ? artist.split(", ") : credits.split("\u001f");

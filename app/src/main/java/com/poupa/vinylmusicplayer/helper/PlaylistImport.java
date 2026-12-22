@@ -11,7 +11,8 @@ import java.util.Map;
 public final class PlaylistImport {
     private final Map<String, Integer> index = new HashMap<>();
     public final List<Integer> matches = new ArrayList<>();
-    public int skipped;
+    public final List<Integer> missingPositions = new ArrayList<>();
+    public final List<String> missing = new ArrayList<>();
 
     private static String key(String value) {
         return value == null ? "" : value.trim().replace('\\', '/').toLowerCase(Locale.ROOT);
@@ -60,7 +61,18 @@ public final class PlaylistImport {
             }
         }
         if (id >= 0) matches.add(id);
-        else skipped++;
+        else {
+            String label = info.trim();
+            if (!title.isEmpty()) {
+                label = artist.isEmpty() ? title : artist + " — " + title;
+                if (!album.isEmpty()) label += " (" + album + ")";
+            }
+            if (!path.isEmpty() && !path.equals(label)) {
+                label = label.isEmpty() ? path : label + "\n" + path;
+            }
+            missingPositions.add(matches.size() + missing.size());
+            missing.add(label.isEmpty() ? "#" + (matches.size() + missing.size() + 1) : label);
+        }
     }
 
     public void read(BufferedReader reader, boolean csv) throws IOException {

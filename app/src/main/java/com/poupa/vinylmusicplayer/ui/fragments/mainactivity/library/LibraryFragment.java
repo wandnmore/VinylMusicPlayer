@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import com.poupa.vinylmusicplayer.helper.PlaylistImport;
+import com.poupa.vinylmusicplayer.helper.PlaylistImportLog;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.provider.StaticPlaylist;
 import com.poupa.vinylmusicplayer.util.PlaylistsUtil;
@@ -109,16 +110,19 @@ public class LibraryFragment
                     parser.read(reader, csv);
                 }
             }
-            if (parser.matches.isEmpty()) return context.getString(R.string.import_no_matches);
-            List<Song> selection = new ArrayList<>();
-            for (int position : parser.matches) selection.add(library.get(position));
             String base = file.substring(0, file.lastIndexOf('.')).trim();
             if (base.isEmpty()) base = "Playlist";
             String name = base;
             for (int n = 2; StaticPlaylist.getPlaylist(name) != null; n++) name = base + " (" + n + ")";
+            boolean logged = parser.missing.isEmpty() || PlaylistImportLog.record(context, file, parser, name, library);
+            String notice = parser.missing.isEmpty() ? "" : "\n" + context.getString(
+                    logged ? R.string.import_log_hint : R.string.import_log_write_error);
+            if (parser.matches.isEmpty()) return context.getString(R.string.import_no_matches) + notice;
+            List<Song> selection = new ArrayList<>();
+            for (int position : parser.matches) selection.add(library.get(position));
             new StaticPlaylist(name).addSongs(selection);
             PlaylistsUtil.notifyChange(context);
-            return context.getString(R.string.import_summary, name, selection.size(), parser.skipped);
+            return context.getString(R.string.import_summary, name, selection.size(), parser.missing.size()) + notice;
         } catch (IOException | RuntimeException e) {
             return context.getString(R.string.import_failed);
         }

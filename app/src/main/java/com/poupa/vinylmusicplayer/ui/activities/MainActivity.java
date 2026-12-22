@@ -21,7 +21,6 @@ import androidx.annotation.Nullable;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.google.android.material.navigation.NavigationView;
 import com.kabouzeid.appthemehelper.ThemeStore;
 import com.kabouzeid.appthemehelper.util.ATHUtil;
@@ -31,7 +30,6 @@ import com.poupa.vinylmusicplayer.databinding.ActivityMainContentBinding;
 import com.poupa.vinylmusicplayer.databinding.ActivityMainDrawerLayoutBinding;
 import com.poupa.vinylmusicplayer.databinding.SlidingMusicPanelLayoutBinding;
 import com.poupa.vinylmusicplayer.dialogs.ChangelogDialog;
-import com.poupa.vinylmusicplayer.discog.Discography;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
 import com.poupa.vinylmusicplayer.glide.VinylGlideExtension;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
@@ -54,6 +52,9 @@ import java.io.File;
 import java.util.List;
 
 public class MainActivity extends AbsSlidingMusicPanelActivity implements PaletteColorHolder {
+    private final com.poupa.vinylmusicplayer.helper.DuplicateSongs duplicates =
+            new com.poupa.vinylmusicplayer.helper.DuplicateSongs(this);
+
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final int APP_INTRO_REQUEST = 100;
 
@@ -194,15 +195,12 @@ public class MainActivity extends AbsSlidingMusicPanelActivity implements Palett
                 new Handler().postDelayed(() -> setMusicChooser(FOLDERS), 200);
             } else if (itemId == R.id.nav_sd_folders) {
                 new Handler().postDelayed(() -> setMusicChooser(SD_FOLDERS), 200);
-            } else if (itemId == R.id.action_reset_discography) {
-                new MaterialDialog.Builder(this)
-                        .title(R.string.reset_discography)
-                        .content(R.string.reset_discography_warning)
-                        .autoDismiss(true)
-                        .onPositive((dialog, which) -> Discography.getInstance().triggerSyncWithMediaStore(true))
-                        .positiveText(R.string.reset_discography)
-                        .negativeText(android.R.string.cancel)
-                        .show();
+            } else if (itemId == R.id.nav_missing_metadata) {
+                com.poupa.vinylmusicplayer.helper.MissingMetadata.show(this);
+            } else if (itemId == R.id.nav_duplicates) {
+                duplicates.show();
+            } else if (itemId == R.id.nav_import_log) {
+                com.poupa.vinylmusicplayer.helper.PlaylistImportLog.show(this);
             } else if (itemId == R.id.nav_statistics) {
                 startActivity(new Intent(this, StatisticsActivity.class));
             } else if (itemId == R.id.nav_settings) {

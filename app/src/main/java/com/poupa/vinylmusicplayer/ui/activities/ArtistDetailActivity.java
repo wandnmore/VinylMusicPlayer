@@ -23,7 +23,7 @@ import com.poupa.vinylmusicplayer.databinding.ActivityArtistDetailBinding;
 import com.poupa.vinylmusicplayer.databinding.SlidingMusicPanelLayoutBinding;
 import com.poupa.vinylmusicplayer.dialogs.AddToPlaylistDialog;
 import com.poupa.vinylmusicplayer.dialogs.MarkdownViewDialog;
-import com.poupa.vinylmusicplayer.dialogs.SleepTimerDialog;
+import com.poupa.vinylmusicplayer.helper.menu.PlaybackOptions;
 import com.poupa.vinylmusicplayer.glide.GlideApp;
 import com.poupa.vinylmusicplayer.glide.VinylColoredTarget;
 import com.poupa.vinylmusicplayer.glide.VinylGlideExtension;
@@ -264,7 +264,7 @@ public class ArtistDetailActivity
         final int id = item.getItemId();
         final ArrayList<Song> songs = songAdapter.getDataSet();
         if (id == R.id.action_sleep_timer) {
-            new SleepTimerDialog().show(getSupportFragmentManager(), "SET_SLEEP_TIMER");
+            PlaybackOptions.sleep(this);
             return true;
         } else if (id == R.id.action_equalizer) {
             NavigationUtil.openEqualizer(this);

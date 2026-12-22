@@ -1,0 +1,10 @@
+<resources>
+    <string name="missing_metadata">Missing metadata</string>
+    <string name="metadata_all">All</string>
+    <string name="metadata_art">Album art</string>
+    <string name="metadata_progress">Checked %1$d of %2$d songs</string>
+    <string name="metadata_results">%1$d of %2$d songs shown. Tap a song to edit.</string>
+    <string name="metadata_empty">No missing fields for this filter.</string>
+    <string name="metadata_unreadable">Could not read tags</string>
+    <string name="metadata_fields">Missing %1$s</string>
+</resources>

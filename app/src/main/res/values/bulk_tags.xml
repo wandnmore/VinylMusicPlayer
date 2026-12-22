@@ -1,0 +1,15 @@
+<resources>
+    <string name="edit_metadata_lyrics">Edit metadata and lyrics</string>
+    <string name="bulk_tag_title">Edit %1$d songs</string>
+    <string name="bulk_tag_help">Filled fields replace tags on all selected songs. Leave fields blank to keep existing values.</string>
+    <string name="bulk_lyrics_help">Choose a song, then paste or import its lyrics. Switch songs to add more before saving. Blank lyrics keep the original.</string>
+    <string name="bulk_lyrics_target">Lyrics for</string>
+    <string name="bulk_lyrics_all">All selected songs</string>
+    <string name="import_lyric_file">Import lyrics from LRC or TXT</string>
+    <string name="invalid_lyric_file">Choose a nonempty UTF-8 lyrics file up to 256 KB.</string>
+    <string name="bulk_save">Save changes to %1$d songs</string>
+    <string name="bulk_lyrics_warning">This will replace lyrics across the selection. Individual lyrics take priority.</string>
+    <string name="bulk_partial">Updated %1$d of %2$d files. Check file formats and write permissions before retrying.</string>
+    <string name="bulk_missing">Some selected songs are unavailable. Refresh your library and try again.</string>
+    <string name="bulk_no_changes">Enter a value or add lyrics to save changes.</string>
+</resources>

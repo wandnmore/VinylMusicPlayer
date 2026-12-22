@@ -415,6 +415,10 @@ public class FoldersFragment
                         || itemId == R.id.action_go_to_album
                         || itemId == R.id.action_go_to_artist
                         || itemId == R.id.action_share
+                        || itemId == R.id.action_playback_range
+                        || itemId == R.id.action_album_accent
+                        || itemId == R.id.action_album_art
+                        || itemId == R.id.action_sleep_timer
                         || itemId == R.id.action_tag_editor
                         || itemId == R.id.action_details
                         || itemId == R.id.action_set_as_ringtone
@@ -440,7 +444,7 @@ public class FoldersFragment
                 return false;
             });
         }
-        popupMenu.show();
+        com.poupa.vinylmusicplayer.helper.menu.ActionSheet.menu(requireActivity(), popupMenu.getMenu(), file.getName(), null, false);
     }
 
     @Override

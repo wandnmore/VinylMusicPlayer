@@ -39,6 +39,15 @@
                 android:paddingTop="8dp"
                 tools:ignore="UnusedAttribute">
 
+                <TextView
+                    android:id="@+id/bulk_help"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="10dp"
+                    android:text="@string/bulk_tag_help"
+                    android:textColor="#DDDDDD"
+                    android:visibility="gone" />
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
@@ -193,6 +202,33 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <TextView
+                    android:id="@+id/lyrics_help"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="16dp"
+                    android:text="@string/bulk_lyrics_help"
+                    android:visibility="gone" />
+
+                <Spinner
+                    android:id="@+id/lyrics_target"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:contentDescription="@string/bulk_lyrics_target"
+                    android:spinnerMode="dialog"
+                    android:prompt="@string/bulk_lyrics_target"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/import_lyrics"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/import_lyric_file"
+                    android:textAllCaps="false"
+                    android:textColor="#1ED760" />
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
@@ -205,6 +241,8 @@
                         android:fontFamily="sans-serif"
                         android:gravity="center_vertical"
                         android:hint="@string/lyrics"
+                        android:minLines="5"
+                        android:paddingBottom="80dp"
                         android:inputType="textMultiLine"
                         android:textAppearance="@style/TextAppearance.AppCompat.Title" />
 

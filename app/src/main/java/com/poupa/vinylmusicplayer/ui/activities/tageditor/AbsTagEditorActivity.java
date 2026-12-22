@@ -90,14 +90,14 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
             if (!isInNoImageMode) {
                 alpha = 1 - (float) Math.max(0, headerVariableSpace - scrollY) / headerVariableSpace;
             } else {
-                header.setTranslationY(scrollY);
                 alpha = 1;
             }
             toolbar.setBackgroundColor(ColorUtil.withAlpha(paletteColorPrimary, alpha));
             image.setTranslationY(scrollY / 2.0f);
         }
     };
-    private List<Song> songs;
+    protected List<Song> songs;
+    private Map<Long, String> savedLyrics = java.util.Collections.emptyMap();
     private List<Song> savedSongs;
     private Song currentSong;
     private Map<FieldKey, String> savedTags;
@@ -110,6 +110,8 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
     private ActivityResultLauncher<String> imagePicker;
 
     private ActivityResultLauncher<IntentSenderRequest> tagEditRequestApi30;
+    private int nextPermission;
+    private boolean editing;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -172,7 +174,7 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
                     new ActivityResultContracts.StartIntentSenderForResult(),
                     result -> {
                         if (result.getResultCode() == Activity.RESULT_OK) {
-                            setUpViews();
+                            requestNextBatch();
                         } else {
                             SafeToast.show(this, getString(R.string.access_not_granted));
                             finish();
@@ -193,19 +195,43 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
 
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
             setUpViews();
+        } else if (savedInstanceState != null && savedInstanceState.containsKey("tag_permission_offset")) {
+            nextPermission = savedInstanceState.getInt("tag_permission_offset");
+            if (savedInstanceState.getBoolean("tag_editing")) setUpViews();
+        } else {
+            requestNextBatch();
         }
-        else {
-            List<Uri> urisToRead = new ArrayList<>();
-            for (Song song : songs) {
-                urisToRead.add(ContentUris.withAppendedId(MediaStore.Audio.Media.getContentUri("external"), song.id));
-            }
-            PendingIntent readPendingIntent = MediaStore.createWriteRequest(this.getContentResolver(), urisToRead);
+    }
 
-            tagEditRequestApi30.launch(new IntentSenderRequest.Builder(readPendingIntent).build());
+    @Override protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("tag_permission_offset", nextPermission);
+        out.putBoolean("tag_editing", editing);
+    }
+
+    @androidx.annotation.RequiresApi(VERSION_CODES.R)
+    private void requestNextBatch() {
+        if (nextPermission >= songs.size()) {
+            setUpViews();
+            return;
+        }
+        List<Uri> uris = new ArrayList<>();
+        int end = Math.min(songs.size(), nextPermission + 2000);
+        while (nextPermission < end) {
+            Song song = songs.get(nextPermission++);
+            uris.add(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, song.id));
+        }
+        try {
+            PendingIntent request = MediaStore.createWriteRequest(getContentResolver(), uris);
+            tagEditRequestApi30.launch(new IntentSenderRequest.Builder(request).build());
+        } catch (IllegalArgumentException | SecurityException e) {
+            SafeToast.show(this, getString(R.string.access_not_granted));
+            finish();
         }
     }
 
     protected void setUpViews() {
+        editing = true;
         setUpScrollView();
         setUpFab();
         setUpImageView();
@@ -367,7 +393,11 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
 
         hideFab();
 
-        savedSongs = getSongs();
+        savedSongs = new ArrayList<>(songs);
+        if (this instanceof SongTagEditorActivity editor) {
+            savedLyrics = editor.lyricsSnapshot();
+            if (fieldKeyValueMap.isEmpty()) savedSongs.removeIf(song -> !savedLyrics.containsKey(song.id));
+        }
         savedTags = fieldKeyValueMap;
         savedArtworkInfo = artworkInfo;
 
@@ -389,7 +419,7 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
     }
 
     private void writeTags(List<Song> songs) {
-        new AsyncTask(this).execute(new AsyncTask.LoadingInfo(songs, savedTags, savedArtworkInfo));
+        new AsyncTask(this).execute(new AsyncTask.LoadingInfo(songs, savedTags, savedArtworkInfo, savedLyrics));
     }
 
     private void writeTagsApi19() {
@@ -435,10 +465,14 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
                 for (Song song : info.songs) {
                     publishProgress(++counter, info.songs.size());
                     try (AutoCloseAudioFile audioFile = SAFUtil.loadReadWriteableAudioFile(activity.get(), song)) {
+                        if (audioFile == null) continue;
                         final Tag tag = audioFile.get().getTagOrCreateAndSetDefault();
 
                         if (info.fieldKeyValueMap != null) {
-                            for (final Map.Entry<FieldKey, String> entry : info.fieldKeyValueMap.entrySet()) {
+                            Map<FieldKey, String> changes = new java.util.EnumMap<>(FieldKey.class);
+                            changes.putAll(info.fieldKeyValueMap);
+                            if (info.lyrics.containsKey(song.id)) changes.put(FieldKey.LYRICS, info.lyrics.get(song.id));
+                            for (final Map.Entry<FieldKey, String> entry : changes.entrySet()) {
                                 try {
                                     if (entry.getValue().trim().isEmpty()) {
                                         tag.deleteField(entry.getKey());
@@ -507,7 +541,13 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
                 return;
             }
             if (activity.get() instanceof SongTagEditorActivity editor) {
-                editor.onTagsWritten(((AbsTagEditorActivity) editor).savedTags);
+                AbsTagEditorActivity base = editor;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && toBeScanned.length < base.savedSongs.size()) {
+                    base.showFab();
+                    new androidx.appcompat.app.AlertDialog.Builder(editor)
+                            .setMessage(editor.getString(R.string.bulk_partial, toBeScanned.length, base.savedSongs.size()))
+                            .setPositiveButton(android.R.string.ok, null).show();
+                } else editor.onTagsWritten(base.savedTags);
             }
             Discography.getInstance().removeSongByPath(toBeScanned);
 
@@ -540,7 +580,11 @@ public abstract class AbsTagEditorActivity extends com.poupa.vinylmusicplayer.ui
             @Nullable
             final ArtworkInfo artworkInfo;
 
-            LoadingInfo(Collection<Song> songs, @Nullable Map<FieldKey, String> fieldKeyValueMap, @Nullable ArtworkInfo artworkInfo) {
+            final Map<Long, String> lyrics;
+
+            LoadingInfo(Collection<Song> songs, @Nullable Map<FieldKey, String> fieldKeyValueMap,
+                        @Nullable ArtworkInfo artworkInfo, Map<Long, String> lyrics) {
+                this.lyrics = lyrics;
                 this.songs = songs;
                 this.fieldKeyValueMap = fieldKeyValueMap;
                 this.artworkInfo = artworkInfo;

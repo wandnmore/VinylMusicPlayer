@@ -106,7 +106,16 @@ public class PlayerAlbumCoverFragment extends AbsMusicServiceFragment implements
         updatePlayingQueue();
     }
 
+    private int artworkRevision;
+
+    @Override public void onMediaStoreChanged() {
+        super.onMediaStoreChanged();
+        if (getView() != null && artworkRevision != com.poupa.vinylmusicplayer.util.AlbumArtwork.revision())
+            updatePlayingQueue();
+    }
+
     private void updatePlayingQueue() {
+        artworkRevision = com.poupa.vinylmusicplayer.util.AlbumArtwork.revision();
         viewPager.setAdapter(new AlbumCoverPagerAdapter(getParentFragmentManager(), MusicPlayerRemote.getPlayingQueue()));
         viewPager.setCurrentItem(MusicPlayerRemote.getPosition());
         onPageSelected(MusicPlayerRemote.getPosition());

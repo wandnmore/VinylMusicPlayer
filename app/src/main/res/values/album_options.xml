@@ -1,0 +1,18 @@
+<resources>
+    <string name="duplicate_select_hint">Tap files to select them. Check the paths before deleting.</string>
+    <string name="delete_copies">Delete selected files (%1$d)</string>
+    <string name="all_copies_warning">You have selected every copy of at least one song.</string>
+    <string name="duplicate_failed">Could not request deletion. Try selecting fewer files.</string>
+    <string name="album_accent">Album accent colour</string>
+    <string name="art_swatches">From the cover</string>
+    <string name="custom_accent">Custom colour</string>
+    <string name="automatic_accent">Use automatic colour</string>
+    <string name="apply_accent">Apply to this album</string>
+    <string name="accent_hex">Hex colour</string>
+    <string name="accent_hue">Hue</string>
+    <string name="accent_saturation">Saturation</string>
+    <string name="accent_brightness">Brightness</string>
+    <string name="accent_invalid">Enter six hex digits, for example #1ED760.</string>
+    <string name="accent_summary">Choose the player colour for the current album</string>
+    <string name="accent_no_track">Choose a song first.</string>
+</resources>

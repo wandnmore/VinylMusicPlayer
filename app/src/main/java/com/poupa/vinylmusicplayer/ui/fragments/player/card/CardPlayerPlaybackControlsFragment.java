@@ -183,7 +183,7 @@ public class CardPlayerPlaybackControlsFragment extends AbsMusicServiceFragment 
 
     private void updateShuffleState() {
         if (MusicPlayerRemote.getShuffleMode() == MusicService.SHUFFLE_MODE_SHUFFLE) {
-            shuffleButton.setColorFilter(lastPlaybackControlsColor, PorterDuff.Mode.SRC_IN);
+            shuffleButton.setColorFilter(0xff1ed760, PorterDuff.Mode.SRC_IN);
         } else {
             shuffleButton.setColorFilter(lastDisabledPlaybackControlsColor, PorterDuff.Mode.SRC_IN);
         }
@@ -201,11 +201,11 @@ public class CardPlayerPlaybackControlsFragment extends AbsMusicServiceFragment 
                 break;
             case MusicService.REPEAT_MODE_ALL:
                 repeatButton.setImageResource(R.drawable.ic_repeat_white_24dp);
-                repeatButton.setColorFilter(lastPlaybackControlsColor, PorterDuff.Mode.SRC_IN);
+                repeatButton.setColorFilter(0xff1ed760, PorterDuff.Mode.SRC_IN);
                 break;
             case MusicService.REPEAT_MODE_THIS:
                 repeatButton.setImageResource(R.drawable.ic_repeat_one_white_24dp);
-                repeatButton.setColorFilter(lastPlaybackControlsColor, PorterDuff.Mode.SRC_IN);
+                repeatButton.setColorFilter(0xff1ed760, PorterDuff.Mode.SRC_IN);
                 break;
         }
     }

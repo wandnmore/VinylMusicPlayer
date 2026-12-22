@@ -1,6 +1,12 @@
 package com.poupa.vinylmusicplayer.ui.activities.base;
 
 import android.graphics.Color;
+import androidx.appcompat.widget.Toolbar;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.result.ActivityResultLauncher;
+import com.poupa.vinylmusicplayer.helper.menu.ActionSheet;
+import com.poupa.vinylmusicplayer.util.AlbumArtwork;
+import com.poupa.vinylmusicplayer.util.PlaylistCover;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -22,12 +28,37 @@ import com.poupa.vinylmusicplayer.util.Util;
  */
 
 public abstract class AbsThemeActivity extends ATHToolbarActivity {
+    private long artworkAlbum;
+    private final ActivityResultLauncher<String> artworkPicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null) return;
+                long albumId = artworkAlbum;
+                PlaylistCover.saveImage(this, AlbumArtwork.file(albumId), uri,
+                        success -> AlbumArtwork.changed(this, albumId, success));
+            });
+
+    public void chooseArtwork(long albumId) {
+        artworkAlbum = albumId;
+        artworkPicker.launch("image/*");
+    }
+
+    @Override public void setSupportActionBar(Toolbar toolbar) {
+        super.setSupportActionBar(toolbar);
+        if (toolbar != null) ActionSheet.attach(toolbar, null);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putLong("artworkAlbum", artworkAlbum);
+        super.onSaveInstanceState(state);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Thread.setDefaultUncaughtExceptionHandler(new OopsHandler(this));
 
         setTheme(PreferenceUtil.getInstance().getGeneralTheme());
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) artworkAlbum = savedInstanceState.getLong("artworkAlbum");
         MaterialDialogsUtil.updateMaterialDialogsThemeSingleton(this);
     }
 

@@ -34,6 +34,38 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     private NativeCrossfade nativeFade;
     private MediaPlayer outgoing;
     private int overlapMs;
+    private PlaybackRange currentRange = PlaybackRange.FULL;
+    private PlaybackRange nextRange = PlaybackRange.FULL;
+    private int tailEnd;
+
+    int playbackEnd() { return currentRange.until(duration()); }
+
+    void updateRange(String path) {
+        currentRange = PlaybackRange.read(context, path, duration());
+        int now = position();
+        if (now < currentRange.start || now >= playbackEnd()) seek(currentRange.start);
+    }
+
+    private static void seekPlayer(MediaPlayer player, int time) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) player.seekTo(time, MediaPlayer.SEEK_CLOSEST);
+        else player.seekTo(time);
+    }
+
+    boolean finishAtCutoff(int position) {
+        if (currentRange.end == 0 || position < currentRange.end) return false;
+        endFade();
+        mCurrentMediaPlayer.pause();
+        if (mNextMediaPlayer == null) seekPlayer(mCurrentMediaPlayer, currentRange.start);
+        completeCurrent();
+        return true;
+    }
+
+    private void promoteNext() {
+        mCurrentMediaPlayer = mNextMediaPlayer;
+        mNextMediaPlayer = null;
+        currentRange = nextRange;
+    }
+
     private float baseVolume = 1f;
     private float tailVolume;
     private float fadeProgress = 1f;
@@ -62,14 +94,16 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     // is mutually exclusive with manual overlap.
     boolean advanceFade(int requestedMs) {
         if (outgoing != null) {
-            fadeProgress = Math.max(0f, Math.min(1f, position() / (float) overlapMs));
-            if (fadeProgress >= 1 || requestedMs == 0 || !outgoing.isPlaying()) endFade();
+            fadeProgress = Math.max(0f, Math.min(1f, (position() - currentRange.start) / (float) overlapMs));
+            if (fadeProgress >= 1 || requestedMs == 0 || !outgoing.isPlaying()
+                    || (tailEnd > 0 && outgoing.getCurrentPosition() >= tailEnd)) endFade();
             else if (nativeFade == null) setVolume(baseVolume);
             return false;
         }
         if (requestedMs == 0 || linkedNext || mNextMediaPlayer == null || !isPlaying()) return false;
-        int remaining = duration() - position();
-        int limit = FadeEnvelope.overlap(requestedMs, duration(), mNextMediaPlayer.getDuration());
+        int remaining = playbackEnd() - position();
+        int limit = FadeEnvelope.overlap(requestedMs, currentRange.length(duration()),
+                nextRange.length(mNextMediaPlayer.getDuration()));
         if (remaining > limit || remaining < 50) return false;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -101,8 +135,8 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         outgoing = mCurrentMediaPlayer;
         outgoing.setOnCompletionListener(null);
         tailVolume = baseVolume;
-        mCurrentMediaPlayer = mNextMediaPlayer;
-        mNextMediaPlayer = null;
+        tailEnd = currentRange.end;
+        promoteNext();
         overlapMs = remaining;
         fadeProgress = 0f;
         return true;
@@ -169,7 +203,16 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             } else {
                 player.setAudioStreamType(AudioManager.STREAM_MUSIC);
             }
+            // Apply this before prepare() to both tracks, including preloaded tracks.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && PreferenceUtil.getInstance().crossfadeMs() > 0) {
+                CrossfadeOutput.configure(player);
+            }
             player.prepare();
+            PlaybackRange range = PlaybackRange.read(context, path, player.getDuration());
+            if (player == mCurrentMediaPlayer) currentRange = range;
+            else nextRange = range;
+            if (range.start > 0) seekPlayer(player, range.start);
         } catch (Exception e) {
             return false;
         }
@@ -215,7 +258,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
             mNextMediaPlayer.setAudioSessionId(getAudioSessionId());
             if (setDataSourceImpl(mNextMediaPlayer, path)) {
                 try {
-                    if (PreferenceUtil.getInstance().crossfadeMs() == 0) {
+                    if (PreferenceUtil.getInstance().crossfadeMs() == 0 && currentRange.end == 0 && nextRange.start == 0) {
                         mCurrentMediaPlayer.setNextMediaPlayer(mNextMediaPlayer);
                         linkedNext = true;
                     }
@@ -358,7 +401,7 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
     public void seek(final int whereto) {
         try {
             endFade();
-            mCurrentMediaPlayer.seekTo(whereto);
+            seekPlayer(mCurrentMediaPlayer, currentRange.clamp(whereto, duration()));
         } catch (IllegalStateException e) {
             e.printStackTrace();
         }
@@ -492,9 +535,8 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         mIsInitialized = false;
         mCurrentMediaPlayer.release();
         if (mNextMediaPlayer != null) {
-            mCurrentMediaPlayer = mNextMediaPlayer;
+            promoteNext();
             mIsInitialized = true;
-            mNextMediaPlayer = null;
             if (callbacks != null) {
                 callbacks.onTrackWentToNext();
             }
@@ -528,9 +570,8 @@ public class MultiPlayer implements Playback, MediaPlayer.OnErrorListener, Media
         if (mNextMediaPlayer != null) {
             mIsInitialized = false;
             mCurrentMediaPlayer.release();
-            mCurrentMediaPlayer = mNextMediaPlayer;
+            promoteNext();
             mIsInitialized = true;
-            mNextMediaPlayer = null;
             if (callbacks != null)
                 callbacks.onTrackWentToNext();
         } else {

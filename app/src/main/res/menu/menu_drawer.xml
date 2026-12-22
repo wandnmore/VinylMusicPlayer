@@ -19,17 +19,21 @@
             android:visible="false" />
     </group>
 
-    <group android:checkableBehavior="none">
-        <item
-            android:id="@+id/action_reset_discography"
-            android:icon="@drawable/ic_scanner_white_24dp"
-            android:title="@string/reset_discography" />
-    </group>
-
-
     <group
         android:id="@+id/navigation_drawer_menu_category_other"
         android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_missing_metadata"
+            android:icon="@drawable/ic_file_music_white_24dp"
+            android:title="@string/missing_metadata" />
+        <item
+            android:id="@+id/nav_duplicates"
+            android:icon="@drawable/ic_duplicate_tracks"
+            android:title="@string/duplicate_songs" />
+        <item
+            android:id="@+id/nav_import_log"
+            android:icon="@drawable/ic_queue_music_white_24dp"
+            android:title="@string/import_log_title" />
         <item
             android:id="@+id/nav_statistics"
             android:icon="@drawable/ic_statistics"

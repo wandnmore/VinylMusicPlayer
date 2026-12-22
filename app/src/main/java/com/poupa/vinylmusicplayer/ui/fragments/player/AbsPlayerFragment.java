@@ -33,7 +33,7 @@ import com.poupa.vinylmusicplayer.adapter.song.PlayingQueueAdapter;
 import com.poupa.vinylmusicplayer.dialogs.AddToPlaylistDialog;
 import com.poupa.vinylmusicplayer.dialogs.CreatePlaylistDialog;
 import com.poupa.vinylmusicplayer.dialogs.LyricsDialog;
-import com.poupa.vinylmusicplayer.dialogs.SleepTimerDialog;
+import com.poupa.vinylmusicplayer.helper.menu.PlaybackOptions;
 import com.poupa.vinylmusicplayer.dialogs.SongDetailDialog;
 import com.poupa.vinylmusicplayer.dialogs.SongShareDialog;
 import com.poupa.vinylmusicplayer.helper.MusicPlayerRemote;
@@ -127,8 +127,17 @@ public abstract class AbsPlayerFragment
     public boolean onMenuItemClick(MenuItem item) {
         final @NonNull Song song = MusicPlayerRemote.getCurrentSong();
         int itemId = item.getItemId();
-        if (itemId == R.id.action_sleep_timer) {
-            new SleepTimerDialog().show(getParentFragmentManager(), "SET_SLEEP_TIMER");
+        if (itemId == R.id.action_playback_range) {
+            PlaybackOptions.range(requireActivity(), song);
+            return true;
+        } else if (itemId == R.id.action_album_accent) {
+            com.poupa.vinylmusicplayer.helper.menu.AlbumAccent.show(requireActivity(), song);
+            return true;
+        } else if (itemId == R.id.action_album_art) {
+            PlaybackOptions.artwork(requireActivity(), song);
+            return true;
+        } else if (itemId == R.id.action_sleep_timer) {
+            PlaybackOptions.sleep(requireActivity());
             return true;
         } else if (itemId == R.id.action_toggle_favorite) {
             toggleFavorite(song);

@@ -30,7 +30,6 @@ import com.poupa.vinylmusicplayer.model.Playlist;
 import com.poupa.vinylmusicplayer.model.Song;
 import com.poupa.vinylmusicplayer.model.smartplaylist.AbsSmartPlaylist;
 import com.poupa.vinylmusicplayer.ui.activities.base.AbsThemeActivity;
-import com.poupa.vinylmusicplayer.util.ImageTheme.ThemeStyleUtil;
 import com.poupa.vinylmusicplayer.util.MusicUtil;
 import com.poupa.vinylmusicplayer.util.NavigationUtil;
 import com.poupa.vinylmusicplayer.util.OopsHandler;
@@ -97,6 +96,8 @@ public class PlaylistAdapter extends AbsMultiSelectAdapter<PlaylistAdapter.ViewH
             holder.title.setText(getPlaylistTitle(playlist));
         }
         if (holder.text != null) {
+            holder.text.setText("");
+            holder.text.setTag(playlist);
             // This operation lasts seconds
             // long enough to block the UI thread, but short enough to accept the context leak in an async operation
             new AsyncTask<Playlist, Void, String>() {
@@ -107,19 +108,9 @@ public class PlaylistAdapter extends AbsMultiSelectAdapter<PlaylistAdapter.ViewH
 
                 @Override
                 protected void onPostExecute(String info) {
-                    holder.text.setText(info);
+                    if (holder.text.getTag() == playlist) holder.text.setText(info);
                 }
             }.execute(playlist);
-        }
-
-        if (holder.getAdapterPosition() == getItemCount() - 1) {
-            if (holder.shortSeparator != null) {
-                holder.shortSeparator.setVisibility(View.GONE);
-            }
-        } else {
-            if (holder.shortSeparator != null && !(dataSet.get(position) instanceof AbsSmartPlaylist)) {
-                holder.shortSeparator.setVisibility(ThemeStyleUtil.getInstance().getShortSeparatorVisibilityState());
-            }
         }
 
         if (holder.image != null) {
@@ -232,13 +223,20 @@ public class PlaylistAdapter extends AbsMultiSelectAdapter<PlaylistAdapter.ViewH
         public ViewHolder(@NonNull ItemListSingleRowBinding binding, int itemViewType) {
             super(binding);
 
-            if (itemViewType == SMART_PLAYLIST) {
-                if (shortSeparator != null) {
-                    shortSeparator.setVisibility(View.GONE);
-                }
-                View itemView = binding.getRoot();
-                ThemeStyleUtil.getInstance().setPlaylistCardItemStyle(itemView, activity);
-            }
+            float density = activity.getResources().getDisplayMetrics().density;
+            binding.getRoot().getLayoutParams().height = Math.round(82 * density);
+            binding.getRoot().setBackgroundColor(0xff121212);
+            binding.shortSeparator.setVisibility(View.GONE);
+            binding.imageBorderTheme.getLayoutParams().width = Math.round(64 * density);
+            binding.imageBorderTheme.getLayoutParams().height = Math.round(64 * density);
+            binding.imageBorderTheme.setRadius(5 * density);
+            binding.imageBorderTheme.setCardBackgroundColor(0xff282828);
+            binding.title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+            binding.title.setTextSize(17);
+            binding.title.setTextColor(0xffffffff);
+            binding.text.setTextColor(0xffb3b3b3);
+            binding.text.setPadding(0, Math.round(4 * density), 0, 0);
+            binding.menu.setColorFilter(0xffb3b3b3);
 
             if (image != null) {
                 image.setPadding(0, 0, 0, 0);
@@ -260,8 +258,8 @@ public class PlaylistAdapter extends AbsMultiSelectAdapter<PlaylistAdapter.ViewH
 
                     MenuHelper.decorateDestructiveItems(popupMenu.getMenu(), activity);
                     popupMenu.setOnMenuItemClickListener(item -> PlaylistMenuHelper.handleMenuClick(
-                            activity, dataSet.get(getBindingAdapterPosition()), item));
-                    popupMenu.show();
+                            activity, playlist, item));
+                    com.poupa.vinylmusicplayer.helper.menu.ActionSheet.menu(activity, popupMenu.getMenu(), playlist.name, null, false);
                 });
             }
         }

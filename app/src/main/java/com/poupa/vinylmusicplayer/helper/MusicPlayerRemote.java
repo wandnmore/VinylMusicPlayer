@@ -199,6 +199,12 @@ public class MusicPlayerRemote {
     /**
      * Async
      */
+    public static void playPlaylist(List<? extends Song> songs, boolean shuffle) {
+        if (musicService == null || songs.isEmpty()) return;
+        musicService.openQueue(songs, shuffle ? MusicService.RANDOM_START_POSITION_ON_SHUFFLE : 0,
+                true, shuffle ? MusicService.SHUFFLE_MODE_SHUFFLE : MusicService.SHUFFLE_MODE_NONE);
+    }
+
     public static void openAndShuffleQueue(final List<? extends Song> queue, boolean startPlaying) {
         if (!tryToHandleOpenPlayingQueue(queue, 0, startPlaying) && musicService != null) {
             musicService.openQueue(queue, MusicService.RANDOM_START_POSITION_ON_SHUFFLE, startPlaying, MusicService.SHUFFLE_MODE_SHUFFLE);
